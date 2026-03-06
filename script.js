@@ -8,3 +8,8 @@ async function nextEpisode(id) {
         location.reload();
     }
 }
+
+async function prevEpisode(id) {
+    await fetch(`/reduce?id=${id}`, { method: "POST" })
+    location.reload()
+}

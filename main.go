@@ -25,9 +25,23 @@ func router(conn net.Conn, db *sql.DB) {
 	path := parts[1]
 
 	partsPath := strings.SplitN(path, "?", 2)
-	route := partsPath[0]
 
 	var id string
+	var page int = 1
+
+	if len(partsPath) > 1 {
+		params, _ := url.ParseQuery(partsPath[1])
+
+		id = params.Get("id")
+
+		pageStr := params.Get("page")
+		if pageStr != "" {
+			page, _ = strconv.Atoi(pageStr)
+		}
+	}
+
+	route := partsPath[0]
+
 	if len(partsPath) > 1 {
 		params, _ := url.ParseQuery(partsPath[1])
 		id = params.Get("id")
@@ -50,7 +64,7 @@ func router(conn net.Conn, db *sql.DB) {
 
 	switch {
 	case route == "/" && method == "GET":
-		getIndex(conn, db)
+		getIndex(conn, db, page)
 
 	case route == "/script.js":
 		getScript(conn)
@@ -63,6 +77,9 @@ func router(conn net.Conn, db *sql.DB) {
 
 	case route == "/update" && method == "POST":
 		handleUpdate(conn, db, id)
+
+	case route == "/reduce" && method == "POST":
+		handleReduce(conn, db, id)
 
 	default:
 		response := "HTTP/1.1 404 Not Found\r\n" +
@@ -108,6 +125,22 @@ func handleUpdate(conn net.Conn, db *sql.DB, id string) {
 		 WHERE id = ? AND current_episode < total_episodes`,
 		id,
 	)
+
+	response := "HTTP/1.1 200 OK\r\n" +
+		"Content-Type: text/plain\r\n" +
+		"Connection: close\r\n\r\n" +
+		"ok"
+
+	conn.Write([]byte(response))
+}
+
+func handleReduce(conn net.Conn, db *sql.DB, id string) {
+
+	db.Exec(`
+        UPDATE series
+        SET current_episode = current_episode - 1
+        WHERE id = ? AND current_episode > 1
+    `, id)
 
 	response := "HTTP/1.1 200 OK\r\n" +
 		"Content-Type: text/plain\r\n" +
