@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Formulario</title>
+    </head>
+    <body>
+        <hi>Crear Serie</hi>
+
+        <form method="POST" action="/create">
+            <label> Nombre </label>
+            <input type="text" name="series_name" required>
+
+            <label>Episodio actual</label>
+            <input type="number" name="current_episode" min="1" value="1" required>
+
+            <label>Total episodios</label>
+            <input type="number" name="total_eposodes" min="1" required>
+            <br>
+            <button type="submit">Crear</button>
+        </form>
+        <a href="/">Volver</a>
+    </body>
+</html>

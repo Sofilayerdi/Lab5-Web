@@ -10,7 +10,7 @@ import (
 
 func getScript(conn net.Conn, db *sql.DB) {
 
-	body := "console.log('Hola desde el script');"
+	body := "console.log('Hola desde el script archivo');"
 	// <script src = >  path = './index.js'</script>
 	contentLength := len([]byte(body))
 

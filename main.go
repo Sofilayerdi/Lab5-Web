@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"log"
 	"net"
+	"strconv"
 	"strings"
 
 	_ "modernc.org/sqlite"
@@ -22,8 +23,15 @@ func router(conn net.Conn, db *sql.DB) {
 	method := parts[0]
 	path := parts[1]
 
+	var contentLength int
+
 	for {
 		line, _ := reader.ReadString('\n')
+
+		if strings.HasPrefix(line, "Content-Length:") {
+			lengthStr := strings.TrimSpace(strings.TrimPrefix(line, "Content-Length:"))
+			contentLength, _ = strconv.Atoi(lengthStr)
+		}
 
 		if line == "\r\n" {
 			break
@@ -33,19 +41,15 @@ func router(conn net.Conn, db *sql.DB) {
 	switch {
 	case path == "/" && method == "GET":
 		getIndex(conn, db)
-		break
 
 	case path == "/script.js":
 		getScript(conn, db)
-		break
 
 	case path == "/create" && method == "GET":
 		getForm(conn)
-		break
-	
-	case path == "/create" && method == "POST"
 
-	
+	case path == "/create" && method == "POST":
+		getForm(conn)
 
 	default:
 		response := "HTTP/1.1 404 Not Found\r\n" +
