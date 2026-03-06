@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"log"
 	"net"
+	"net/url"
 	"strconv"
 	"strings"
 
@@ -22,6 +23,8 @@ func router(conn net.Conn, db *sql.DB) {
 
 	method := parts[0]
 	path := parts[1]
+
+	path = strings.Split(path, "?")[0]
 
 	var contentLength int
 
@@ -49,7 +52,7 @@ func router(conn net.Conn, db *sql.DB) {
 		getForm(conn)
 
 	case path == "/create" && method == "POST":
-		getForm(conn)
+		handleCreate(conn, reader, db, contentLength)
 
 	default:
 		response := "HTTP/1.1 404 Not Found\r\n" +
@@ -61,6 +64,30 @@ func router(conn net.Conn, db *sql.DB) {
 		conn.Write([]byte(response))
 	}
 
+}
+
+func handleCreate(conn net.Conn, reader *bufio.Reader, db *sql.DB, contentLength int) {
+	bodyBytes := make([]byte, contentLength)
+	reader.Read(bodyBytes)
+
+	body := string(bodyBytes)
+
+	values, _ := url.ParseQuery(body)
+
+	name := values.Get("series_name")
+	current := values.Get("current_episode")
+	total := values.Get("total_episodes")
+
+	db.Exec(
+		"INSERT INTO series (name, current_episode, total_episodes) VALUES (?, ?, ?)",
+		name, current, total,
+	)
+
+	response := "HTTP/1.1 303 See Other\r\n" +
+		"Location: /\r\n" +
+		"Connection: close\r\n\r\n"
+
+	conn.Write([]byte(response))
 }
 
 func main() {

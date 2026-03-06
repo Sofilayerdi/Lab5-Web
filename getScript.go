@@ -16,7 +16,7 @@ func getScript(conn net.Conn, db *sql.DB) {
 
 	response := fmt.Sprintf(
 		"HTTP/1.1 200 OK\r\n"+
-			"Content-Type: text/html\r\n"+
+			"Content-Type: application/javascript\r\n"+
 			"Content-Length: %d\r\n"+
 			"Connection: close\r\n"+
 			"\r\n"+
