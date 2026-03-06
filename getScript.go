@@ -1,26 +1,29 @@
 package main
 
 import (
-	"database/sql"
 	"fmt"
 	"net"
-
-	_ "modernc.org/sqlite"
+	"os"
 )
 
-func getScript(conn net.Conn, db *sql.DB) {
+func getScript(conn net.Conn) {
 
-	body := "console.log('Hola desde el script archivo');"
-	// <script src = >  path = './index.js'</script>
-	contentLength := len([]byte(body))
+	file, err := os.ReadFile("script.js")
+	if err != nil {
+		response := "HTTP/1.1 500 Internal Server Error\r\n\r\n"
+		conn.Write([]byte(response))
+		return
+	}
+
+	contentLength := len(file)
 
 	response := fmt.Sprintf(
 		"HTTP/1.1 200 OK\r\n"+
 			"Content-Type: application/javascript\r\n"+
 			"Content-Length: %d\r\n"+
 			"Connection: close\r\n"+
-			"\r\n"+
-			"%s", contentLength, body)
+			"\r\n", contentLength)
 
 	conn.Write([]byte(response))
+	conn.Write(file)
 }

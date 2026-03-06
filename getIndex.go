@@ -19,10 +19,10 @@ func getIndex(conn net.Conn, db *sql.DB) {
 
 	for cursor.Next() {
 		cursor.Scan(&id, &name, &current, &total)
-		data += fmt.Sprintf("<tr><td>%d</td><td>%s</td><td>%d</td><td>%d</td></tr>", id, name, current, total)
+		data += fmt.Sprintf(`<tr><td>%d</td><td>%s</td><td>%d</td><td>%d</td><td><button onclick="nextEpisode(%d)">+1</button></td></tr>`, id, name, current, total, id)
 	}
 
-	body := fmt.Sprintf(`<html><style>header{text-align: center; padding: 7px; text-decoration: underline;} table{margin: 0 auto;} th{background-color: #E37383; color: white; padding: 10px;} td {border-bottom:1px solid black;border-color: pink;} td {padding: 10px;} button {justify-content: center; margin: 0 auto}</style><body><header><h1>My Series Tracker</h1></header><table><tr><th>#</th><th>Name</th><th>Current Episode</th><th>Total Episodes</th></tr>%s</table><br><form action="/create" method="GET" style="text-align:center;"><button type="submit">Crear nueva serie</button></form></body></html>`, data)
+	body := fmt.Sprintf(`<html><style>header{text-align: center; padding: 7px; text-decoration: underline;} table{margin: 0 auto;} th{background-color: #E37383; color: white; padding: 10px;} td {border-bottom:1px solid black;border-color: pink;} td {padding: 10px;} button {justify-content: center; margin: 0 auto}</style><body><header><h1>My Series Tracker</h1></header><table><tr><th>#</th><th>Name</th><th>Current Episode</th><th>Total Episodes</th><th>Actualizar</th></tr>%s</table><br><form action="/create" method="GET" style="text-align:center;"><button type="submit">Crear nueva serie</button></form> <script src="/script.js"></script> </body></html>`, data)
 	// <script src = >  path = './index.js'</script>
 	contentLength := len([]byte(body))
 

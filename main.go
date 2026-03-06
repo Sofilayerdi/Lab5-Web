@@ -24,7 +24,14 @@ func router(conn net.Conn, db *sql.DB) {
 	method := parts[0]
 	path := parts[1]
 
-	path = strings.Split(path, "?")[0]
+	partsPath := strings.SplitN(path, "?", 2)
+	route := partsPath[0]
+
+	var id string
+	if len(partsPath) > 1 {
+		params, _ := url.ParseQuery(partsPath[1])
+		id = params.Get("id")
+	}
 
 	var contentLength int
 
@@ -42,17 +49,20 @@ func router(conn net.Conn, db *sql.DB) {
 	}
 
 	switch {
-	case path == "/" && method == "GET":
+	case route == "/" && method == "GET":
 		getIndex(conn, db)
 
-	case path == "/script.js":
-		getScript(conn, db)
+	case route == "/script.js":
+		getScript(conn)
 
-	case path == "/create" && method == "GET":
+	case route == "/create" && method == "GET":
 		getForm(conn)
 
-	case path == "/create" && method == "POST":
+	case route == "/create" && method == "POST":
 		handleCreate(conn, reader, db, contentLength)
+
+	case route == "/update" && method == "POST":
+		handleUpdate(conn, db, id)
 
 	default:
 		response := "HTTP/1.1 404 Not Found\r\n" +
@@ -86,6 +96,23 @@ func handleCreate(conn net.Conn, reader *bufio.Reader, db *sql.DB, contentLength
 	response := "HTTP/1.1 303 See Other\r\n" +
 		"Location: /\r\n" +
 		"Connection: close\r\n\r\n"
+
+	conn.Write([]byte(response))
+}
+
+func handleUpdate(conn net.Conn, db *sql.DB, id string) {
+
+	db.Exec(
+		`UPDATE series
+		SET current_episode = current_episode + 1
+		 WHERE id = ? AND current_episode < total_episodes`,
+		id,
+	)
+
+	response := "HTTP/1.1 200 OK\r\n" +
+		"Content-Type: text/plain\r\n" +
+		"Connection: close\r\n\r\n" +
+		"ok"
 
 	conn.Write([]byte(response))
 }
